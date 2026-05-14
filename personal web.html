@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anny Benitha Akuzwe — Software Engineer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --black: #0a0a0a;
+      --white: #f5f0e8;
+      --cream: #ede8dc;
+      --accent: #ff4d00;
+      --accent2: #00e5ff;
+      --muted: #6b6560;
+      --border: rgba(245,240,232,0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'DM Mono', monospace;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom cursor */
+    .cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 40px; height: 40px;
+      border: 1.5px solid var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease-out, width 0.3s, height 0.3s;
+      opacity: 0.6;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 1.5rem 3rem;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      background: rgba(10,10,10,0.7);
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.1em;
+      color: var(--white);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--accent); }
+
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -3px; left: 0;
+      width: 0; height: 1px;
+      background: var(--accent);
+      transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* ─── HERO ─── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0 3rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 70% 40%, rgba(255,77,0,0.1) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 70%, rgba(0,229,255,0.06) 0%, transparent 60%);
+    }
+
+    .hero-grid {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(245,240,232,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245,240,232,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+
+    h1.hero-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 14vw, 13rem);
+      line-height: 0.9;
+      letter-spacing: -0.01em;
+      color: var(--white);
+      opacity: 0;
+      animation: fadeUp 0.8s 0.4s forwards;
+    }
+
+    h1.hero-name .outline {
+      -webkit-text-stroke: 1.5px var(--white);
+      color: transparent;
+    }
+
+    h1.hero-name .accent-word { color: var(--accent); }
+
+    .hero-sub {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: clamp(1.1rem, 2vw, 1.5rem);
+      color: var(--muted);
+      margin-top: 1.5rem;
+      max-width: 480px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.6s forwards;
+    }
+
+    .hero-cta {
+      margin-top: 2.5rem;
+      display: flex; gap: 1rem; align-items: center;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.8s forwards;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--white);
+      padding: 0.8rem 2rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: none;
+      cursor: none;
+      transition: background 0.2s, transform 0.2s;
+      display: inline-block;
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+    }
+    .btn-primary:hover { background: #ff6a2a; transform: translateY(-2px); }
+
+    .hero-scroll {
+      position: absolute; right: 3rem; bottom: 4rem;
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      opacity: 0;
+      animation: fadeIn 1s 1.2s forwards;
+    }
+    .hero-scroll span {
+      font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--muted); writing-mode: vertical-rl;
+    }
+    .scroll-line {
+      width: 1px; height: 60px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      animation: scrollPulse 2s infinite;
+    }
+
+    /* ─── SECTION COMMON ─── */
+    section { padding: 7rem 3rem; }
+
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.75rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .section-label::before {
+      content: ''; display: block;
+      width: 30px; height: 1px;
+      background: var(--accent);
+    }
+
+    h2.section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      line-height: 1;
+      letter-spacing: 0.02em;
+      color: var(--white);
+      margin-bottom: 3rem;
+    }
+
+    /* ─── ABOUT ─── */
+    #about {
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .about-left {}
+
+    .about-text {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.25rem;
+      line-height: 1.75;
+      color: rgba(245,240,232,0.8);
+      margin-bottom: 1.5rem;
+    }
+
+    .about-text em { color: var(--accent2); font-style: normal; }
+
+    .about-stats {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 1.5rem; margin-top: 3rem;
+    }
+
+    .stat-box {
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+    .stat-box::before {
+      content: '';
+      position: absolute; top: 0; left: 0;
+      width: 3px; height: 0;
+      background: var(--accent);
+      transition: height 0.4s;
+    }
+    .stat-box:hover { border-color: rgba(255,77,0,0.4); }
+    .stat-box:hover::before { height: 100%; }
+
+    .stat-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem;
+      color: var(--white);
+      line-height: 1;
+    }
+    .stat-number span { color: var(--accent); }
+    .stat-desc {
+      font-size: 0.7rem; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    .about-right {
+      position: relative;
+    }
+
+    .portrait-frame {
+      position: relative;
+      width: 100%;
+      max-width: 380px;
+      margin-left: auto;
+    }
+
+    .portrait-placeholder {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background:
+        linear-gradient(135deg, rgba(255,77,0,0.15), rgba(0,229,255,0.1)),
+        repeating-linear-gradient(
+          45deg,
+          rgba(245,240,232,0.03) 0px,
+          rgba(245,240,232,0.03) 1px,
+          transparent 1px,
+          transparent 12px
+        );
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 1rem;
+    }
+
+    .portrait-placeholder .initials {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 6rem;
+      color: rgba(245,240,232,0.1);
+      line-height: 1;
+    }
+
+    .portrait-placeholder .placeholder-text {
+      font-size: 0.6rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--muted);
+    }
+
+    .portrait-deco {
+      position: absolute;
+      bottom: -20px; right: -20px;
+      width: 120px; height: 120px;
+      border: 1px solid rgba(255,77,0,0.3);
+      z-index: -1;
+    }
+
+    /* ─── SKILLS ─── */
+    #skills {
+      border-top: 1px solid var(--border);
+      background:
+        radial-gradient(ellipse 50% 60% at 80% 50%, rgba(0,229,255,0.04) 0%, transparent 70%);
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+    }
+
+    .skill-category {
+      background: var(--black);
+      padding: 2rem;
+      transition: background 0.3s;
+    }
+    .skill-category:hover {
+      background: rgba(255,77,0,0.05);
+    }
+
+    .skill-cat-title {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .skill-list { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+
+    .skill-item {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.8rem;
+    }
+
+    .skill-name { color: rgba(245,240,232,0.75); }
+
+    .skill-bar-wrap {
+      width: 80px; height: 2px;
+      background: rgba(245,240,232,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .skill-bar-fill {
+      position: absolute; left: 0; top: 0; bottom: 0;
+      background: var(--accent);
+      width: 0;
+      transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ─── EXPERIENCE ─── */
+    #experience { border-top: 1px solid var(--border); }
+
+    .exp-list { display: flex; flex-direction: column; gap: 0; }
+
+    .exp-item {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 3rem;
+      padding: 2.5rem 0;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      transition: padding-left 0.3s;
+    }
+    .exp-item:hover { padding-left: 1rem; }
+    .exp-item:hover .exp-role { color: var(--accent); }
+
+    .exp-date {
+      font-size: 0.7rem; letter-spacing: 0.1em;
+      color: var(--muted); padding-top: 0.2rem;
+      text-transform: uppercase;
+    }
+
+    .exp-role {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      line-height: 1;
+      color: var(--white);
+      margin-bottom: 0.3rem;
+      transition: color 0.3s;
+    }
+
+    .exp-company {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 0.75rem;
+    }
+
+    .exp-desc {
+      font-size: 0.82rem;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 520px;
+    }
+
+    .exp-tags {
+      display: flex; flex-wrap: wrap; gap: 0.4rem;
+      margin-top: 1rem;
+    }
+
+    .exp-tag {
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.6rem;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 0.1em;
+    }
+    .footer-logo span { color: var(--accent); }
+
+    .footer-copy {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a {
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.4; } 50% { opacity: 1; }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1; transform: translateY(0);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 1.5rem; }
+      section { padding: 5rem 1.5rem; }
+      #hero { padding: 0 1.5rem 3rem; }
+
+      #about { grid-template-columns: 1fr; gap: 3rem; }
+      .about-right { display: none; }
+
+      .skills-grid { grid-template-columns: 1fr; }
+
+      .exp-item { grid-template-columns: 1fr; gap: 0.5rem; }
+      .exp-date { font-size: 0.65rem; }
+
+      footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- Nav -->
+  <nav>
+    <a href="#hero" class="nav-logo">AAB<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#experience">Experience</a></li>
+    </ul>
+  </nav>
+
+  <!-- Hero -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+
+    <p class="hero-eyebrow">Software Engineer — Available for work</p>
+    <h1 class="hero-name">
+      <span class="outline">Anny Benitha </span><br>
+      <span class="accent-word">Akuzwe</span>
+    </h1>
+    <p class="hero-sub">I build fast, scalable, and beautifully engineered digital products.</p>
+    <div class="hero-cta">
+      <a href="#about" class="btn-primary">Explore My Work</a>
+    </div>
+
+    <div class="hero-scroll">
+      <div class="scroll-line"></div>
+      <span>Scroll</span>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about">
+    <div class="about-left">
+      <div class="section-label reveal">About Me</div>
+      <h2 class="section-title reveal">Who<br>I Am</h2>
+      <p class="about-text reveal">
+        I'm a <em>full-stack engineer</em> passionate about turning complex problems into elegant, high-performance solutions. I care deeply about code quality, system design, and the human experience behind every product I build.
+      </p>
+      <p class="about-text reveal">
+       I have strong skills in Python and Linux, and I use them to build simple, efficient solutions. I am comfortable writing Python scripts and working in Linux environments using the command line.
+      </p>
+
+      <div class="about-stats reveal">
+        <div class="stat-box">
+          <div class="stat-number">3<span>+</span></div>
+          <div class="stat-desc">Years Experience</div>
+        </div>
+        
+       </div>
+
+  
+    </div>
+  </section>
+
+  <!-- Skills -->
+  <section id="skills">
+    <div class="section-label reveal">What I Know</div>
+    <h2 class="section-title reveal">My Stack</h2>
+
+    <div class="skills-grid reveal">
+      <div class="skill-category">
+        <div class="skill-cat-title">Frontend</div>
+        <ul class="skill-list">
+          <li class="skill-item">
+            <span class="skill-name">javascript</span>
+            <div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="95"></div></div>
+          </li>
+          
+           
+          <li class="skill-item">
+            <span class="skill-name">CSS</span>
+            <div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="88"></div></div>
+          </li>
+          <li class="skill-item">
+            <span class="skill-name">HTML</span>
+            <div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="72"></div></div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="skill-category">
+        <div class="skill-cat-title">Backend</div>
+        <ul class="skill-list">
+          <li class="skill-item">
+            <span class="skill-name">Node.js</span>
+            <div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="92"></div></div>
+          </li>
+          <li class="skill-item">
+            <span class="skill-name">Python </span>
+            <div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="85"></div></div>
+          </li>
+          
+        </ul>
+      </div>
+
+      <div class="skill-category">
+        <div class="skill-cat-title">DevOps & Tools</div>
+        <ul class="skill-list">
+          <li class="skill-item">
+            <span class="skill-name">C / C++ (system programming, performance-heavy apps)</span>
+            <div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="82"></div></div>
+          </li>
+          <li class="skill-item">
+            <span class="skill-name">JavaScript (web development)</span>
+            <div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="78"></div></div>
+          </li>
+          
+          <li class="skill-item">
+            <span class="skill-name">Git / GitHub</span>
+            <div class="skill-bar-wrap"><div class="skill-bar-fill" data-width="96"></div></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Experience -->
+  <section id="experience">
+    <div class="section-label reveal">Where I've Been</div>
+    <h2 class="section-title reveal">Experience</h2>
+
+    <div class="exp-list">
+      <div class="exp-item reveal">
+        <div class="exp-date">2021 — 2022</div>
+        <div>
+          <div class="exp-role">junior Software Developer intern</div>
+          <div class="exp-company">Evolvis ltd,RWANDA</div>
+          <p class="exp-desc">writes and fixes code to help build software applications.  working on small tasks like adding simple features, fixing bugs, and testing programs to make sure everything works correctly. I also use tools like GitHub to manage code and collaborate with their team. Most of the time.</p>
+          <div class="exp-tags">
+            <span class="exp-tag">html</span>
+            <span class="exp-tag">Node.js</span>
+            <span class="exp-tag">css</span>
+            <span class="exp-tag">PHP</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="exp-item reveal">
+        <div class="exp-date">2021 — 2024</div>
+        <div>
+          <div class="exp-role">Software Development Student – High School</div>
+          <div class="exp-company">ECOLE TECHNIQUE SAINT KIZITO SAVE</div>
+          <p class="exp-desc">Studied programming basics and completed small projects using coding concepts, strengthening my problem-solving and logical thinking skills..</p>
+          <div class="exp-tags">
+            <span class="exp-tag">Next.js</span>
+            <span class="exp-tag">C,C++</span>
+            <span class="exp-tag">MYSQL</span>
+            <span class="exp-tag">PHP</span>
+          </div>
+        </div>
+      </div>
+
+      <section id="experience">
+    
+    <h2 class="section-title reveal">Education</h2>
+
+    <div class="exp-list">
+      <div class="exp-item reveal">
+        <div class="exp-date">2025 — now</div>
+        <div>
+          <div class="exp-role">Bachelor of Software Engineering (In Progress)</div>
+          <div class="exp-company">African leadership university,RWANDA</div>
+          <p class="exp-desc">Currently learning software development, including Python programming, Linux systems, databases, and software design principles through academic coursework and projects..</p>
+          
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-logo">AAB<span>.</span></div>
+    <div class="footer-copy">© 2025 Anny Benitha Akuzwe. All rights reserved.</div>
+    <div class="footer-links">
+      <a href="https://github.com/annybenitha">GitHub</a>
+      <a href="https://www.linkedin.com/in/anny-benitha-43aa272b9">LinkedIn</a>
+      <a href="mailto:annybenitha1@gmail.com">Email</a>
+    </div>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mouseX = 0, mouseY = 0, ringX = 0, ringY = 0;
+
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX; mouseY = e.clientY;
+      cursor.style.left = mouseX + 'px';
+      cursor.style.top = mouseY + 'px';
+    });
+
+    function animateRing() {
+      ringX += (mouseX - ringX) * 0.12;
+      ringY += (mouseY - ringY) * 0.12;
+      ring.style.left = ringX + 'px';
+      ring.style.top = ringY + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.width = '6px';
+        cursor.style.height = '6px';
+        ring.style.width = '60px';
+        ring.style.height = '60px';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.width = '12px';
+        cursor.style.height = '12px';
+        ring.style.width = '40px';
+        ring.style.height = '40px';
+      });
+    });
+
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => entry.target.classList.add('visible'), i * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    reveals.forEach(el => observer.observe(el));
+
+    // Skill bars
+    const skillObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll('.skill-bar-fill').forEach(bar => {
+            const w = bar.getAttribute('data-width');
+            bar.style.width = w + '%';
+          });
+          skillObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.3 });
+
+    document.querySelectorAll('.skills-grid').forEach(el => skillObserver.observe(el));
+  </script>
+</body>
+</html>
