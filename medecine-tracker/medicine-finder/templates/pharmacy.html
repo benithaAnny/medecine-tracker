@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}My pharmacy{% endblock %}
+{% block main_class %}auth app{% endblock %}
+{% block flashes %}{% endblock %}
+{% block content %}
+  <div class="app-wrap">
+    {% include "_flashes.html" %}
+    <section class="glass panel">
+      <h1 class="panel-title">Tell us what you have</h1>
+      <p class="text-body-secondary">The admin reviews each notice before customers can see it.</p>
+      {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+      <form method="post" action="/pharmacy" class="row g-2">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="col-md-6">
+          <label class="visually-hidden" for="medicine">Medicine name</label>
+          <input class="form-control" id="medicine" name="medicine" maxlength="80" placeholder="Medicine name" required>
+        </div>
+        <div class="col-md-3">
+          <label class="visually-hidden" for="in_stock">Stock</label>
+          <select class="form-select" id="in_stock" name="in_stock">
+            <option value="yes">In stock</option>
+            <option value="no">Out of stock</option>
+          </select>
+        </div>
+        <div class="col-md-3"><button class="btn btn-success w-100">Send</button></div>
+      </form>
+    </section>
+
+    <section class="glass panel">
+      <h2 class="panel-title h4">My notifications</h2>
+      <table class="table stack">
+        <thead><tr><th>Medicine</th><th>Stock</th><th>Sent</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for n in notifications %}
+            <tr>
+              <td data-label="Medicine" class="fw-semibold">{{ n.medicine }}</td>
+              <td data-label="Stock"><span class="pill {{ 'in' if n.in_stock else 'out' }}">{{ "In stock" if n.in_stock else "Out of stock" }}</span></td>
+              <td data-label="Sent">{{ n.created }}</td>
+              <td data-label="Status"><span class="pill {{ n.status }}">{{ n.status }}</span></td>
+            </tr>
+          {% else %}
+            <tr class="empty"><td colspan="4">Nothing sent yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+{% endblock %}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Medicine Finder{% endblock %} · Medicine Finder</title>
+  <script>document.documentElement.classList.add("js");</script>
+  <link rel="stylesheet" href="/static/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="shell">
+  {# The same 3D backdrop as the public page: capsule scene, cursor glow, blurry colour blobs. #}
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div id="spotlight" aria-hidden="true"></div>
+  <div class="blob b1" aria-hidden="true"></div>
+  <div class="blob b2" aria-hidden="true"></div>
+
+  {# Logged out: the two login buttons. Logged in: the user bar below. #}
+  {% if not current_user %}{% include "_nav.html" %}{% endif %}
+
+  {# Top bar: shown only when someone is logged in. #}
+  {% if current_user %}
+    <header class="topbar glass">
+      <span class="who"><strong>{{ current_user.username }}</strong> <span class="role-pill">{{ current_user.role }}</span></span>
+      <span class="topbar-actions">
+        <a class="btn btn-sm btn-outline-light" href="/account/password">Change password</a>
+        <form method="post" action="/logout">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-light">Log out</button>
+        </form>
+      </span>
+    </header>
+  {% endif %}
+
+  <main class="{% block main_class %}auth{% endblock %}">
+    {# Messages saved with flash() in server.py. Jinja escapes them. Pages with a
+       card show them inside the card instead (see _flashes.html). #}
+    {% block flashes %}{% include "_flashes.html" %}{% endblock %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "_footer.html" %}
+
+  <script src="/static/vendor/three.min.js"></script>
+  <script src="/static/scene.js"></script>
+  <script src="/static/spotlight.js"></script>
+  <script src="/static/tilt.js"></script>
+</body>
+</html>

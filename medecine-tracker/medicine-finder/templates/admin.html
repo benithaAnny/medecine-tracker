@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block main_class %}auth app{% endblock %}
+{% block flashes %}{% endblock %}
+{% block content %}
+  <div class="app-wrap">
+    {% include "_flashes.html" %}
+    <section class="glass panel">
+      <h1 class="panel-title">Waiting for review
+        {% if pending %}<span class="pill pending count">{{ pending|length }}</span>{% endif %}</h1>
+      <table class="table stack">
+        <thead><tr><th>Pharmacy</th><th>Medicine</th><th>Stock</th><th>Sent</th><th></th></tr></thead>
+        <tbody>
+          {% for n in pending %}
+            <tr>
+              <td data-label="Pharmacy">{{ n.pharmacy_name }}</td>
+              <td data-label="Medicine" class="fw-semibold">{{ n.medicine }}</td>
+              <td data-label="Stock"><span class="pill {{ 'in' if n.in_stock else 'out' }}">{{ "In stock" if n.in_stock else "Out of stock" }}</span></td>
+              <td data-label="Sent">{{ n.created }}</td>
+              <td class="actions">
+                <form method="post" action="/admin/notifications/{{ n.id }}/approve">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-success">Approve</button>
+                </form>
+                <form method="post" action="/admin/notifications/{{ n.id }}/reject">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="btn btn-sm btn-danger">Reject</button>
+                </form>
+              </td>
+            </tr>
+          {% else %}
+            <tr class="empty"><td colspan="5">Nothing waiting.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="glass panel">
+      <h2 class="panel-title h4">Stock by pharmacy</h2>
+      {% for p in pharmacies %}
+        {% set rows = stock|selectattr("pharmacy_id", "equalto", p.id)|list %}
+        <div class="group">
+          <h3 class="group-title h6">{{ p.name }}{% if p.area %} <span class="text-body-secondary fw-normal">({{ p.area }})</span>{% endif %}
+            <form method="post" action="/admin/pharmacies/{{ p.id }}/reset-password" class="reset-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-light">Reset password</button>
+            </form></h3>
+          <table class="table stack">
+            <thead><tr><th>Medicine</th><th>Stock</th><th>Updated</th><th></th></tr></thead>
+            <tbody>
+              {% for s in rows %}
+                <tr>
+                  <td data-label="Medicine" class="fw-semibold">{{ s.medicine }}</td>
+                  <td data-label="Stock"><span class="pill {{ 'in' if s.in_stock else 'out' }}">{{ "In stock" if s.in_stock else "Out of stock" }}</span></td>
+                  <td data-label="Updated">{{ s.updated }}</td>
+                  <td class="actions">
+                    <form method="post" action="/admin/stock/delete">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <input type="hidden" name="pharmacy_id" value="{{ s.pharmacy_id }}">
+                      <input type="hidden" name="medicine" value="{{ s.medicine }}">
+                      <button class="btn btn-sm btn-outline-danger">Remove</button>
+                    </form>
+                  </td>
+                </tr>
+              {% else %}
+                <tr class="empty"><td colspan="4">No stock yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-body-secondary mb-0">No pharmacies yet. Add one below.</p>
+      {% endfor %}
+    </section>
+
+    <div class="row g-3">
+      <div class="col-lg-6">
+        <section class="glass panel h-100">
+          <h2 class="panel-title h4">Add or change stock</h2>
+          <form method="post" action="/admin/stock" class="row g-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="col-12">
+              <label class="visually-hidden" for="stock_pharmacy">Pharmacy</label>
+              <select class="form-select" id="stock_pharmacy" name="pharmacy_id">
+                {% for p in pharmacies %}<option value="{{ p.id }}">{{ p.name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-sm-7">
+              <label class="visually-hidden" for="stock_medicine">Medicine name</label>
+              <input class="form-control" id="stock_medicine" name="medicine" maxlength="80" placeholder="Medicine name" required>
+            </div>
+            <div class="col-sm-5">
+              <label class="visually-hidden" for="stock_status">Stock</label>
+              <select class="form-select" id="stock_status" name="in_stock">
+                <option value="yes">In stock</option>
+                <option value="no">Out of stock</option>
+              </select>
+            </div>
+            <div class="col-12"><button class="btn btn-success w-100">Save</button></div>
+          </form>
+        </section>
+      </div>
+      <div class="col-lg-6">
+        <section class="glass panel h-100">
+          <h2 class="panel-title h4">Add a pharmacy and its login</h2>
+          <form method="post" action="/admin/pharmacies" class="row g-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="col-sm-7">
+              <label class="visually-hidden" for="ph_name">Pharmacy name</label>
+              <input class="form-control" id="ph_name" name="name" placeholder="Pharmacy name" required>
+            </div>
+            <div class="col-sm-5">
+              <label class="visually-hidden" for="ph_area">Area</label>
+              <input class="form-control" id="ph_area" name="area" placeholder="Area">
+            </div>
+            <div class="col-12">
+              <label class="visually-hidden" for="ph_user">Login username</label>
+              <input class="form-control" id="ph_user" name="username" placeholder="Login username" required>
+            </div>
+            <div class="col-12"><button class="btn btn-success w-100">Create</button></div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </div>
+{% endblock %}

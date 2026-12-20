@@ -1,0 +1,21 @@
+{# Footer with contact details. The values come from site_config.py (Jinja escapes them). #}
+<footer class="sitefooter">
+  <div class="sitefooter-inner">
+    <div>
+      <strong>{{ site.name }}</strong>
+      <p class="mb-0">{{ site.location }}</p>
+    </div>
+    <div>
+      <strong>Contact</strong>
+      <p class="mb-0"><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+      <p class="mb-0"><a href="tel:{{ site.phone }}">{{ site.phone }}</a>
+        &middot; <a href="https://wa.me/{{ site.whatsapp }}" rel="noopener">WhatsApp</a></p>
+    </div>
+    <div>
+      <strong>Quick links</strong>
+      <p class="mb-0"><a href="/">Find a medicine</a></p>
+      <p class="mb-0"><a href="/login?role=pharmacy">Pharmacy login</a> &middot; <a href="/login?role=admin">Admin login</a></p>
+    </div>
+  </div>
+  <p class="sitefooter-note">&copy; {{ site.name }}. Pharmacies send us what they have; the admin checks it before it appears.</p>
+</footer>

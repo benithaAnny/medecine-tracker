@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block flashes %}{% endblock %}
+{% block content %}
+  <section class="auth-card glass" data-tilt>
+    <p class="eyebrow">Medicine Finder</p>
+    <h1 class="title3d">{% if role == "admin" %}Admin log in{% elif role == "pharmacy" %}Pharmacy log in{% else %}Staff log in{% endif %}</h1>
+    <p class="auth-sub">{% if role == "admin" %}Review notifications and manage stock.{% elif role == "pharmacy" %}Tell us which medicines you have.{% else %}For pharmacies and the admin.{% endif %}</p>
+    {% include "_flashes.html" %}
+    {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="/login{% if role %}?role={{ role }}{% endif %}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="form-label" for="username">Username</label>
+      <input class="form-control mb-3" id="username" name="username" autocomplete="username" required autofocus>
+      <label class="form-label" for="password">Password</label>
+      <input class="form-control mb-4" id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="btn btn-success btn-lg w-100">Log in</button>
+    </form>
+    <p class="auth-foot"><a href="/">&larr; Back to the finder</a></p>
+  </section>
+{% endblock %}

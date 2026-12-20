@@ -1,0 +1,590 @@
+/* Bootstrap does the basics; this file adds the 3D, scroll and parallax look. */
+
+html {
+  background: radial-gradient(ellipse at 20% 0%, #1b2d4a 0%, #0a121f 55%) fixed;
+  scroll-behavior: smooth;
+}
+body {
+  background: transparent;
+}
+
+/* The 3D scene sits behind everything */
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Thin bar at the top showing how far you have scrolled */
+#progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, #3b82f6, #60a5fa);
+  transform: scaleX(0);
+  transform-origin: left;
+  z-index: 20;
+}
+
+/* Blurry coloured glows that drift at different speeds (parallax) */
+.blob {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.35;
+  pointer-events: none;
+  z-index: 0;
+}
+.b1 { width: 340px; height: 340px; background: #3b82f6; top: 10%; left: -100px; }
+.b2 { width: 280px; height: 280px; background: #60a5fa; top: 55%; right: -80px; }
+.b3 { width: 220px; height: 220px; background: #ff6b6b; top: 85%; left: 30%; opacity: 0.25; }
+
+/* Page content sits above the scene */
+.hero, .section, footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 24px;
+}
+.hero-content {
+  max-width: 520px;
+  margin-left: clamp(0px, 8vw, 120px);
+  will-change: transform, opacity;
+}
+.eyebrow {
+  margin-bottom: 8px;
+  color: #9cc4ff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.hero h1 {
+  font-size: clamp(2.2rem, 7vw, 4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  background: linear-gradient(90deg, #ffffff, #9cc4ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero .lead {
+  margin: 16px 0 24px;
+}
+.scroll-hint {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #cfdcf0;
+  animation: bob 1.6s ease-in-out infinite;
+}
+@keyframes bob {
+  50% { transform: translate(-50%, 8px); }
+}
+
+/* ---------- Sections ---------- */
+.section {
+  padding: 14vh 16px;
+  perspective: 1000px; /* gives the revealing elements a 3D viewpoint */
+}
+.section > h2,
+.finder > h2 {
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  margin-bottom: 1.5rem;
+}
+.finder {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
+/* On phones the headline sits lower so the 3D capsule has the top of the screen */
+@media (max-width: 767px) {
+  .hero {
+    align-items: flex-end;
+    padding-bottom: 80px;
+  }
+}
+
+/* Frosted-glass slab */
+.glass {
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), 0 16px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Reveal on scroll ---------- */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(50px) rotateX(-25deg);
+  transform-origin: top;
+  transition: opacity 0.7s ease, transform 0.7s ease;
+  transition-delay: var(--d, 0s);
+}
+.js .reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Step cards ---------- */
+.step {
+  transform-style: preserve-3d;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.step:hover {
+  transform: translateY(-6px) translateZ(20px) rotateX(6deg) rotateY(-4deg);
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.35), 0 26px 40px rgba(0, 0, 0, 0.4);
+}
+.step-number {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #2563eb;
+  font-size: 1.2rem;
+  font-weight: 700;
+  transform: translateZ(30px); /* floats above the card */
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- Finder ---------- */
+#search {
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.3); /* looks pressed in */
+}
+#results {
+  perspective: 900px;
+}
+#results .card {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transform-style: preserve-3d;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35), 0 14px 24px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+#results .card-body {
+  transform-style: preserve-3d;
+}
+#results .card:hover,
+#results .card:active {
+  transform: translateY(-4px) translateZ(20px) rotateX(6deg) rotateY(-4deg);
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.35), 0 22px 32px rgba(0, 0, 0, 0.4);
+}
+#results .badge {
+  display: inline-block;
+  transform: translateZ(30px);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+}
+/* Cards flip up when results first appear (not on every keystroke) */
+#results.enter .card {
+  animation: flip-in 0.5s ease both;
+}
+#results.enter .card:nth-child(2) { animation-delay: 0.08s; }
+#results.enter .card:nth-child(3) { animation-delay: 0.16s; }
+#results.enter .card:nth-child(4) { animation-delay: 0.24s; }
+@keyframes flip-in {
+  from { opacity: 0; transform: rotateX(-70deg) translateZ(-40px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Buttons look raised and sink when pressed ---------- */
+.btn-success {
+  box-shadow: 0 5px 0 #1e3a8a;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.btn-success:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #1e3a8a;
+}
+
+/* ---------- Less motion for people who ask for it ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .scroll-hint, #results.enter .card { animation: none; }
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+  .step:hover, #results .card:hover, #results .card:active { transform: none; }
+}
+
+/* ---------- Cursor spotlight ---------- */
+#spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 2; /* above the page, below the progress bar */
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(circle 260px at var(--mx, 50%) var(--my, 50%), rgba(120, 170, 255, 0.18), transparent 70%);
+  mix-blend-mode: screen;
+}
+#spotlight.on {
+  opacity: 1;
+}
+
+/* Each card gets its own light under the cursor */
+.glass,
+#results .card {
+  position: relative;
+}
+.glass::before,
+#results .card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(circle 160px at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.18), transparent 70%);
+}
+.glass:hover::before,
+#results .card:hover::before {
+  opacity: 1;
+}
+
+/* Touch screens have no cursor, so no spotlight */
+@media (hover: none) {
+  #spotlight { display: none; }
+}
+
+/* =====================================================================
+   Login, password, pharmacy and admin pages (templates/base.html)
+   ===================================================================== */
+
+/* Page shell: top bar (if logged in) above a main area that fills the rest. */
+body.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+.shell > .topbar,
+.shell > main {
+  position: relative;
+  z-index: 1;
+}
+main.auth {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px 40px;
+  perspective: 1200px;
+}
+main.auth.app {
+  place-items: start center;
+  align-content: start;
+  padding-top: 16px;
+  perspective: none;
+}
+.app-wrap {
+  width: min(1060px, 100%);
+  display: grid;
+  gap: 16px;
+}
+
+/* ---------- Top bar ---------- */
+.topbar {
+  margin: 12px 16px 0;
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3), 0 10px 20px rgba(0, 0, 0, 0.3);
+}
+.topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.topbar-actions form { margin: 0; }
+.role-pill {
+  margin-left: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.25);
+  border: 1px solid rgba(120, 170, 255, 0.4);
+  color: #a8c8ff;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Login / password card ---------- */
+.auth-card {
+  width: min(420px, 100%);
+  padding: 32px 28px 24px;
+  background: rgba(10, 20, 38, 0.6); /* a little darker than other glass, so text stays readable over the capsule */
+  /* flips up when the page loads; "backwards" so the tilt can take over after */
+  animation: card-flip 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  transform-origin: 50% 100%;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.35), 0 30px 60px rgba(0, 0, 0, 0.5);
+}
+[data-tilt] {
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+[data-tilt].tilting { transition: transform 0.08s linear; }
+@keyframes card-flip {
+  from { opacity: 0; transform: perspective(900px) rotateX(-80deg) translateY(40px); }
+  to   { opacity: 1; transform: perspective(900px) rotateX(0); }
+}
+
+/* Title looks like solid letters floating above the card */
+.title3d {
+  margin: 0 0 4px;
+  font-size: clamp(2rem, 9vw, 2.7rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: #eaf2ff;
+  text-shadow:
+    0 1px 0 #8fb8ff, 0 2px 0 #3b82f6, 0 3px 0 #2f6fe0, 0 4px 0 #2558c0,
+    0 5px 0 #1e4aa8, 0 6px 0 #173a86,
+    0 9px 8px rgba(0, 0, 0, 0.45), 0 18px 24px rgba(0, 0, 0, 0.35);
+  animation: title-float 4s ease-in-out infinite;
+}
+@keyframes title-float {
+  50% { transform: translateY(-5px); }
+}
+.auth-sub { color: #a9c9bd; margin-bottom: 20px; }
+.auth-foot { margin: 20px 0 0; text-align: center; font-size: 0.9rem; }
+.auth-foot a, .staff-link { color: #a8c8ff; }
+
+/* Inputs look pressed into the glass */
+.glass .form-control,
+.glass .form-select {
+  background-color: rgba(0, 0, 0, 0.3);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.4);
+}
+.glass .form-control:focus,
+.glass .form-select:focus {
+  border-color: #3b82f6;
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.4), 0 0 0 0.2rem rgba(59, 130, 246, 0.3);
+}
+
+/* Raised buttons: red and outline variants join the blue one */
+.btn-danger {
+  box-shadow: 0 4px 0 #7a1f26;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.btn-danger:active { transform: translateY(3px); box-shadow: 0 1px 0 #7a1f26; }
+.btn-lg.btn-success { box-shadow: 0 6px 0 #1e3a8a; }
+.btn-lg.btn-success:active { box-shadow: 0 1px 0 #1e3a8a; transform: translateY(5px); }
+
+.alert { border-radius: 12px; }
+.flash { overflow-wrap: anywhere; user-select: text; }
+
+/* ---------- Dashboards: calmer glass panels ---------- */
+.panel { padding: 20px; }
+.panel-title {
+  margin: 0 0 12px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #eaf2ff;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.group + .group { margin-top: 18px; }
+.group-title {
+  margin: 0 0 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Raised status badges */
+.pill {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fff;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.4);
+}
+.pill.in, .pill.approved { background: #0d7650; }  /* white text 5.6:1 */
+.pill.out, .pill.rejected { background: #b92b38; } /* white text 6.1:1 */
+.pill.pending { background: #f2b705; color: #2b2100; }
+.pill::first-letter { text-transform: uppercase; }
+.pill.count { font-size: 0.85rem; }
+
+/* Tables: transparent on the glass; on phones each row becomes a small card */
+.table.stack {
+  --bs-table-bg: transparent;
+  --bs-table-color: inherit;
+  --bs-table-border-color: rgba(255, 255, 255, 0.12);
+  margin: 0;
+  vertical-align: middle;
+}
+.table.stack th {
+  color: #a8c8ff;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.table.stack .actions { text-align: right; white-space: nowrap; }
+.table.stack .actions form { display: inline-block; margin: 0 0 0 6px; }
+.table.stack .empty td { color: #a9c9bd; text-align: center; padding: 18px; }
+
+@media (max-width: 640px) {
+  .table.stack thead { display: none; }
+  .table.stack, .table.stack tbody, .table.stack tr, .table.stack td { display: block; width: 100%; }
+  .table.stack tr {
+    margin-bottom: 12px;
+    padding: 6px 14px;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+  }
+  .table.stack td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .table.stack td + td { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+  .table.stack td[data-label]::before {
+    content: attr(data-label);
+    flex: none;
+    color: #a8c8ff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+  }
+  .table.stack td.actions { white-space: normal; }
+  .table.stack td.actions form { flex: 1; margin: 0; }
+  .table.stack td.actions .btn { width: 100%; }
+  .table.stack .empty td { justify-content: center; }
+  .panel { padding: 16px; }
+  .auth-card { padding: 28px 20px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card, .title3d { animation: none; }
+  [data-tilt] { transition: none; will-change: auto; }
+}
+
+/* Status chips on the public results: darker backgrounds so white text is at least 4.5:1 */
+#results .badge.text-bg-success { background-color: #0d7650 !important; }
+#results .badge.text-bg-danger { background-color: #b92b38 !important; }
+
+/* Long unbroken names wrap instead of stretching panels (all widths) */
+.panel, .glass, #results .card, #results .card-body,
+.table.stack td, .table.stack th, .group-title, .panel-title,
+.flash, .alert, .app-wrap > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.table.stack { table-layout: fixed; width: 100%; }
+.table.stack td.actions { overflow-wrap: normal; }
+@media (max-width: 640px) {
+  .table.stack { table-layout: auto; }
+}
+
+/* Pharmacy heading with its Reset password button on the right (wraps on phones) */
+.group-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.group-title .reset-form { margin: 0 0 0 auto; }
+
+/* ---------- Blue colour scheme (navy + steel blue) ---------- */
+/* Main buttons are blue; Bootstrap's "success" name is only a class name here */
+.btn-success {
+  --bs-btn-bg: #2563eb;
+  --bs-btn-border-color: #2563eb;
+  --bs-btn-hover-bg: #1d4ed8;
+  --bs-btn-hover-border-color: #1d4ed8;
+  --bs-btn-active-bg: #1e40af;
+  --bs-btn-active-border-color: #1e40af;
+  --bs-btn-disabled-bg: #2563eb;
+  --bs-btn-disabled-border-color: #2563eb;
+}
+/* The small Approve button stays green, because green means "yes" */
+.btn-sm.btn-success:not(.sitenav-admin) {
+  --bs-btn-bg: #0d7650;
+  --bs-btn-border-color: #0d7650;
+  --bs-btn-hover-bg: #0b6544;
+  --bs-btn-hover-border-color: #0b6544;
+  --bs-btn-active-bg: #09563a;
+  --bs-btn-active-border-color: #09563a;
+  box-shadow: 0 4px 0 #0f5132;
+}
+.btn-sm.btn-success:not(.sitenav-admin):active { box-shadow: 0 1px 0 #0f5132; }
+
+/* ---------- Top bar with the two login buttons ---------- */
+.sitenav {
+  position: fixed;
+  top: 12px;
+  left: 16px;
+  right: 16px;
+  z-index: 15; /* above the page, below the scroll progress bar */
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 8px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 14px;
+}
+.sitenav-brand {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.sitenav-links { display: flex; gap: 8px; }
+.sitenav .btn { white-space: nowrap; }
+/* Keep the page content clear of the fixed bar on the login pages */
+.shell main.auth { padding-top: 84px; }
+
+/* ---------- Footer with contact details ---------- */
+.sitefooter {
+  position: relative;
+  z-index: 1;
+  margin-top: 40px;
+  padding: 32px 16px 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(8, 16, 30, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #cfdcf0;
+  font-size: 0.95rem;
+}
+.sitefooter-inner {
+  max-width: 1060px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px 32px;
+}
+.sitefooter strong { display: block; margin-bottom: 4px; color: #fff; }
+.sitefooter a { color: #9cc4ff; overflow-wrap: anywhere; }
+.sitefooter a:hover { color: #fff; }
+.sitefooter-note {
+  max-width: 1060px;
+  margin: 20px auto 0;
+  font-size: 0.8rem;
+  color: #8fa3c4;
+}
